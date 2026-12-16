@@ -2,6 +2,7 @@
 
 use App\Models\ActivityLog;
 use App\Models\Book;
+use App\Models\BookItem;
 use App\Models\Category;
 use App\Models\Loan;
 use App\Models\User;
@@ -118,6 +119,17 @@ test('the page shows the pattern, service and stock sections', function () {
         ->assertSee(__('Pemakaian eksemplar'));
 });
 
+test('the page shows the member borrowing history', function () {
+    $member = User::factory()->create(['name' => 'Siti Rahma']);
+    Loan::factory()->active()->create(['user_id' => $member->id]);
+
+    openAnalytics()
+        ->assertOk()
+        ->assertSee(__('Riwayat peminjaman anggota'))
+        ->assertSee('Siti Rahma')
+        ->assertViewHas('frequency', fn (array $f) => $f['occasional'] === 1);
+});
+
 test('the page passes the new insight data to the view', function () {
     openAnalytics()
         ->assertViewHas('categories')
@@ -182,4 +194,15 @@ test('admin sees the most read books', function () {
     ActivityLog::create(['user_id' => $reader->id, 'book_id' => $book->id, 'activity' => 'read_book']);
 
     openAnalytics(role: 'admin')->assertSee('Buku Favorit Pembaca');
+});
+
+test('the page shows the item condition summary', function () {
+    BookItem::factory()->count(2)->create(['condition' => 'baik']);
+    BookItem::factory()->create(['condition' => 'rusak_berat']);
+
+    openAnalytics()
+        ->assertOk()
+        ->assertSee(__('Kondisi eksemplar'))
+        ->assertSee(__('eksemplar rusak ringan atau berat perlu diperiksa.'))
+        ->assertViewHas('itemConditions', fn (array $c) => $c['total'] === 3 && $c['attention'] === 1);
 });

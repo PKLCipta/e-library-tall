@@ -16,6 +16,7 @@ final class AnalyticsReport
         $previous = $analytics->previousTotal();
         $trend = $analytics->dailyTrend();
         $members = MemberActivity::forPeriod($analytics);
+        $history = $members->memberHistory();
 
         return [
             'analytics' => $analytics,
@@ -33,11 +34,14 @@ final class AnalyticsReport
             ),
             'service' => $analytics->service(),
             'stock' => $analytics->stock(),
+            'itemConditions' => $analytics->itemConditions(),
             'waiting' => $analytics->waitingForStock(),
             'isAdmin' => $isAdmin,
             'membership' => $members->membership(),
             'topBorrowers' => $members->topBorrowers(),
             'neverBorrowed' => $members->neverBorrowed(),
+            'memberHistory' => $history,
+            'frequency' => $members->frequencyCounts($history),
             // Login dan kebiasaan membaca hanya untuk admin
             'logins' => $isAdmin ? $members->logins() : null,
             'reading' => $isAdmin ? $members->reading() : null,

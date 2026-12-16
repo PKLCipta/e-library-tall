@@ -19,6 +19,15 @@ class ReadController extends Controller
         }
 
         $loan->load('book');
+
+        if ($loan->book->trashed()) {
+            return redirect()->route('my-loans.index')->with('error', __('Buku ini sudah tidak tersedia.'));
+        }
+
+        if (! $loan->book->hasDigital() || blank($loan->book->file_path)) {
+            return redirect()->route('my-loans.index')->with('error', __('Buku ini tidak memiliki versi digital.'));
+        }
+
         ActivityLog::record('read_book', "Membaca buku: {$loan->book->title}", $loan->book_id);
 
         return view('user.read', compact('loan'));
@@ -35,7 +44,14 @@ class ReadController extends Controller
             'Buka buku lewat halaman baca.'
         );
 
+        abort_if($loan->book->trashed(), 404, 'Buku ini sudah tidak tersedia.');
+
         $path = $loan->book->file_path;
+
+        if (! $loan->book->hasDigital() || $path === null) {
+            abort(404, 'Buku ini tidak memiliki versi digital.');
+        }
+
         abort_unless(Storage::disk('local')->exists($path), 404, 'File tidak ditemukan.');
 
         return Storage::disk('local')->response($path, null, [

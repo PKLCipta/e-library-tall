@@ -26,6 +26,18 @@ test('new items are usable by default', function () {
     expect($item->status)->toBe('tersedia');
 });
 
+test('items added to a book start in new condition', function () {
+    $book = Book::factory()->create();
+
+    expect($book->addItems(1)->first()->fresh()->condition)->toBe('baru');
+});
+
+test('every condition has a label', function () {
+    foreach (BookItem::CONDITIONS as $condition) {
+        expect(BookItem::conditionLabel($condition))->not->toBe('');
+    }
+});
+
 test('usable scope skips damaged and lost items', function () {
     $book = Book::factory()->create();
     BookItem::factory()->for($book)->create();
@@ -35,12 +47,12 @@ test('usable scope skips damaged and lost items', function () {
     expect($book->items()->usable()->count())->toBe(1);
 });
 
-test('deleting a book also deletes its items', function () {
+test('deleting a book also marks its items as deleted', function () {
     $item = BookItem::factory()->create();
 
     $item->book->delete();
 
-    $this->assertDatabaseMissing('book_items', ['id' => $item->id]);
+    $this->assertSoftDeleted('book_items', ['id' => $item->id]);
 });
 
 test('a loan can point to an item', function () {

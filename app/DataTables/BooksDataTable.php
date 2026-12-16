@@ -24,10 +24,14 @@ class BooksDataTable extends DataTable
                 )
                 : '—')
             ->editColumn('year', fn (Book $b) => $b->year ?? '—')
-            ->editColumn('file_type', fn (Book $b) => Blade::render(
-                '<flux:badge size="sm">{{ strtoupper($type) }}</flux:badge>',
-                ['type' => $b->file_type]
-            ))
+            ->editColumn('isbn', fn (Book $b) => $b->isbn ?? '—')
+            ->editColumn('type', fn (Book $b) => Book::typeLabel($b->type))
+            ->editColumn('file_type', fn (Book $b) => $b->hasDigital()
+                ? Blade::render(
+                    '<flux:badge size="sm">{{ strtoupper($type) }}</flux:badge>',
+                    ['type' => $b->file_type]
+                )
+                : '—')
             ->addColumn('action', fn (Book $b) => view('admin.books._actions', ['book' => $b])->render())
             ->rawColumns(['cover_img', 'file_type', 'action'])
             ->setRowId('id');
@@ -39,6 +43,7 @@ class BooksDataTable extends DataTable
             ->with('category:id,name')
             ->select('books.*')
             ->withCount('items')
+            ->when(request('trashed') === '1', fn ($q) => $q->onlyTrashed())
             ->when(request('category_id'), fn ($q, $id) => $q->where('books.category_id', $id));
     }
 
@@ -49,7 +54,7 @@ class BooksDataTable extends DataTable
             ->columns($this->getColumns())
             ->ajax([
                 'url' => route('admin.books.index'),
-                'data' => 'function (d) { d.category_id = document.getElementById("category-filter")?.value || ""; }',
+                'data' => 'function (d) { d.category_id = document.getElementById("category-filter")?.value || ""; d.trashed = document.getElementById("trashed-filter")?.value || ""; }',
             ])
             ->orderBy(2)
             ->parameters(['language' => DataTableLang::get()]);
@@ -62,8 +67,10 @@ class BooksDataTable extends DataTable
             Column::make('cover_img')->title(__('Cover'))->searchable(false)->orderable(false),
             Column::make('title')->title(__('Judul')),
             Column::make('author')->title(__('Penulis')),
+            Column::make('isbn')->title('ISBN'),
             Column::make('category.name')->title(__('Kategori')),
             Column::make('year')->title(__('Tahun')),
+            Column::make('type')->title(__('Jenis')),
             Column::make('file_type')->title(__('Format')),
             Column::make('items_count')->title(__('Eksemplar'))->searchable(false),
             Column::computed('action')->title('')->exportable(false)->printable(false)->width(90)->addClass('text-right'),

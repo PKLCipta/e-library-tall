@@ -17,6 +17,9 @@
                     </flux:sidebar.item>
                     @if (auth()->user()->isAdmin() || auth()->user()->isPetugas())
                         <flux:sidebar.item icon="banknotes" :href="route('manage.loans.index')" :current="request()->routeIs('manage.loans.*')">{{ __('Peminjaman') }}</flux:sidebar.item>
+                        <flux:sidebar.item icon="arrows-right-left" :href="route('manage.circulation.index')" :current="request()->routeIs('manage.circulation.*')">
+                            {{ __('Sirkulasi') }}
+                        </flux:sidebar.item>
                     @endif
                     @if (auth()->user()->isAdmin() || auth()->user()->isPetugas())
                         <flux:sidebar.item icon="chart-bar" :href="route('manage.analytics.index')" :current="request()->routeIs('manage.analytics.*')">
@@ -33,6 +36,9 @@
                         <flux:sidebar.item icon="tag" :href="route('admin.categories.index')" :current="request()->routeIs('admin.categories.*')">{{ __('Kategori') }}</flux:sidebar.item>
                         <flux:sidebar.item icon="book-open" :href="route('admin.books.index')" :current="request()->routeIs('admin.books.*')">
                             {{ __('Buku') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="archive-box" :href="route('admin.batches.index')" :current="request()->routeIs('admin.batches.*')">
+                            {{ __('Batch Pembelian') }}
                         </flux:sidebar.item>
                         <flux:sidebar.item icon="clipboard-document-list" :href="route('admin.activity-logs.index')" :current="request()->routeIs('admin.activity-logs.*')">
                             {{ __('Log Aktivitas') }}
